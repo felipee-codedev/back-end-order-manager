@@ -1,12 +1,12 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import exists, select
+from sqlalchemy import exists, select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from order_manager_api.core.database import get_session
 from order_manager_api.core.security import get_current_user
-from order_manager_api.models import Product, User
+from order_manager_api.models import Product, User, OrderItem
 from order_manager_api.schemas.products import (
     ProductPublicListSchema,
     ProductPublicSchema,
@@ -168,6 +168,18 @@ async def delete_product(
     if not product:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail='Product not found'
+        )
+
+    product_count = await session.scalar(
+        select(func.count())
+        .select_from(OrderItem)
+        .where(OrderItem.product_id == product_id)
+    )
+    
+    if product_count > 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Cannot delete product with associated order items',
         )
 
     await session.delete(product)
