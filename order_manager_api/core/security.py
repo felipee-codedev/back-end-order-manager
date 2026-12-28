@@ -54,14 +54,12 @@ def verify_token(token: str) -> Dict:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='Token has expired',
-            headers={'WWW-Authenticate': 'Bearer'},
         )
 
     except jwt.InvalidTokenError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='Invalid token',
-            headers={'WWW-Authenticate': 'Bearer'},
         )
 
 
@@ -100,7 +98,6 @@ async def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='Invalid token: missing user ID',
-            headers={'WWW-Authenticate': 'Bearer'},
         )
 
     try:
@@ -110,7 +107,6 @@ async def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='Invalid token: user ID must be an integer',
-            headers={'WWW-Authenticate': 'Bearer'},
         )
 
     result = await db.execute(select(User).where(User.id == user_id))
@@ -121,7 +117,6 @@ async def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='User not found',
-            headers={'WWW-Authenticate': 'Bearer'},
         )
 
     return user

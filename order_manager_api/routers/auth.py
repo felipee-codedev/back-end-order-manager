@@ -30,7 +30,6 @@ async def token(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='Invalid email or password',
-            headers={'WWW-Authenticate': 'Bearer'},
         )
 
     access_token = create_access_token(data={'sub': str(user.id)})
