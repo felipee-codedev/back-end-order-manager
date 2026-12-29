@@ -27,6 +27,11 @@ async def create_reseller(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
+    if current_user.role != 'admin':
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='Only administrators can perform this action',
+        )
 
     name_exists = await session.scalar(
         select(exists().where(Reseller.name == reseller.name))
@@ -137,6 +142,11 @@ async def update_reseller(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
+    if current_user.role != 'admin':
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='Only administrators can perform this action',
+        )
 
     reseller = await session.get(Reseller, reseller_id)
 
@@ -223,6 +233,11 @@ async def delete_reseller(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
+    if current_user.role != 'admin':
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='Only administrators can perform this action',
+        )
 
     reseller = await session.get(Reseller, reseller_id)
 

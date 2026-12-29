@@ -45,6 +45,7 @@ class ResellerPublicSchema(BaseModel):
     state: ResellerState
     address: str
     status: bool
+    commission: ResellerCommission
     created_at: datetime
     updated_at: datetime
 
