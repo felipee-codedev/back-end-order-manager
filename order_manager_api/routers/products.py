@@ -170,17 +170,5 @@ async def delete_product(
             status_code=status.HTTP_404_NOT_FOUND, detail='Product not found'
         )
 
-    product_count = await session.scalar(
-        select(func.count())
-        .select_from(OrderItem)
-        .where(OrderItem.product_id == product_id)
-    )
-    
-    if product_count > 0:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail='Cannot delete product with associated order items',
-        )
-
     await session.delete(product)
     await session.commit()
